@@ -1071,6 +1071,12 @@ int GffObj::addExon(uint segstart, uint segend, int8_t exontype, char phase, Gff
 		int oi=-1;
 	    while ((oi=exonOverlapIdx(*segs, segstart, segend, &ovlen, oi+1))>=0) {
 	        //note: ovlen==0 for adjacent segments
+	        if (exontype==exgffCDS && ((*segs)[oi]->exontype==exgffStartCodon ||
+	        		(*segs)[oi]->exontype==exgffStopCodon)) {
+	        	//start/stop codon parsed before its CDS segment: the CDS phase and score take precedence
+	        	(*segs)[oi]->phase=phase;
+	        	(*segs)[oi]->score=exon_score;
+	        }
 		    if ((*segs)[oi]->exontype>exgffNone &&
 		    		(*segs)[oi]->start<=segstart && (*segs)[oi]->end>=segend) {
 		    		//existing feature contains this segment, so we do NOT need to add it
